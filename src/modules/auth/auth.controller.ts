@@ -83,9 +83,14 @@ export class AuthController {
   @ApiErrorResponses(HttpStatus.UNAUTHORIZED)
   async refresh(@Req() req: Request, @Res({ passthrough: true }) res: Response) {
     const cookieName = this.configService.get<string>("jwt.refreshCookieName") as string;
-    const { user, tokens } = await this.authService.refresh(req.cookies?.[cookieName]);
-    this.setSessionCookies(res, tokens);
-    return { user: this.toSummary(user) };
+    try {
+      const { user, tokens } = await this.authService.refresh(req.cookies?.[cookieName]);
+      this.setSessionCookies(res, tokens);
+      return { user: this.toSummary(user) };
+    } catch (err) {
+      this.clearSessionCookies(res);
+      throw err;
+    }
   }
 
   @Public()
@@ -93,10 +98,7 @@ export class AuthController {
   @HttpCode(HttpStatus.OK)
   @ApiOperation({ summary: "Clear the session cookies" })
   logout(@Res({ passthrough: true }) res: Response) {
-    const accessCookieName = this.configService.get<string>("jwt.accessCookieName") as string;
-    const refreshCookieName = this.configService.get<string>("jwt.refreshCookieName") as string;
-    res.clearCookie(accessCookieName, { path: "/" });
-    res.clearCookie(refreshCookieName, { path: "/" });
+    this.clearSessionCookies(res);
     return { message: "Logged out." };
   }
 
@@ -145,6 +147,13 @@ export class AuthController {
       role: user.role,
       isEmailVerified: user.isEmailVerified,
     };
+  }
+
+  private clearSessionCookies(res: Response) {
+    const accessCookieName = this.configService.get<string>("jwt.accessCookieName") as string;
+    const refreshCookieName = this.configService.get<string>("jwt.refreshCookieName") as string;
+    res.clearCookie(accessCookieName, { path: "/" });
+    res.clearCookie(refreshCookieName, { path: "/" });
   }
 
   private setSessionCookies(res: Response, tokens: TokenPair) {
