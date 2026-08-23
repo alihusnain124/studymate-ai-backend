@@ -6,4 +6,6 @@ export interface AuthenticatedUser {
   fullName: string;
   role: UserRole;
   isEmailVerified: boolean;
+  isOnboarded: boolean;
+  avatarUrl: string | null;
 }

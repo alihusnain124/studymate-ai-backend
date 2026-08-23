@@ -1,7 +1,9 @@
 import "reflect-metadata";
+import { join } from "path";
 import { Logger, ValidationPipe, VersioningType } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
+import { NestExpressApplication } from "@nestjs/platform-express";
 import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import compression from "compression";
 import cookieParser from "cookie-parser";
@@ -9,7 +11,7 @@ import helmet from "helmet";
 import { AppModule } from "./app/app.module";
 
 async function bootstrap() {
-  const app = await NestFactory.create(AppModule);
+  const app = await NestFactory.create<NestExpressApplication>(AppModule);
   const logger = new Logger("Bootstrap");
 
   const configService = app.get(ConfigService);
@@ -24,13 +26,18 @@ async function bootstrap() {
     defaultVersion: configService.get<string>("app.apiVersion") ?? "1",
   });
 
-  app.use(helmet());
+  // crossOriginResourcePolicy defaults to "same-origin", which would block the
+  // Next.js frontend (a different origin) from rendering uploaded avatar images.
+  // Registered before useStaticAssets so it still applies to /uploads responses.
+  app.use(helmet({ crossOriginResourcePolicy: { policy: "cross-origin" } }));
   app.use(compression());
   app.use(cookieParser());
   app.enableCors({
     origin: corsOrigin === "*" ? true : corsOrigin.split(","),
     credentials: true,
   });
+
+  app.useStaticAssets(join(process.cwd(), "uploads"), { prefix: "/uploads" });
 
   app.useGlobalPipes(
     new ValidationPipe({

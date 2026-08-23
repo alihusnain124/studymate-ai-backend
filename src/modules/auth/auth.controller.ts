@@ -29,7 +29,11 @@ export class AuthController {
 
   @Public()
   @Post("register")
-  @ApiOperation({ summary: "Register a new student or consultant account" })
+  @ApiOperation({
+    summary: "Register a new student or consultant account",
+    description:
+      "Credentials only — personal details and the profile picture are collected in onboarding.",
+  })
   @ApiSuccessResponse(User, {
     status: HttpStatus.CREATED,
     description: "User registered successfully. A verification email is sent.",
@@ -146,6 +150,8 @@ export class AuthController {
       fullName: user.fullName,
       role: user.role,
       isEmailVerified: user.isEmailVerified,
+      isOnboarded: user.isOnboarded,
+      avatarUrl: user.avatarUrl,
     };
   }
 

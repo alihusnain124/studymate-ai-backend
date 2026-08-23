@@ -207,7 +207,12 @@ async function seed() {
 
   const hashedPassword = await bcrypt.hash(SEED_PASSWORD, SALT_ROUNDS);
 
-  async function ensureUser(email: string, fullName: string, role: UserRole): Promise<User> {
+  async function ensureUser(
+    email: string,
+    fullName: string,
+    role: UserRole,
+    isOnboarded = true,
+  ): Promise<User> {
     let user = await userRepo.findOne({ where: { email } });
     if (!user) {
       user = await userRepo.save(
@@ -218,6 +223,7 @@ async function seed() {
           role,
           isActive: true,
           isEmailVerified: true,
+          isOnboarded,
         }),
       );
       console.log(`Created ${role} user: ${email}`);
@@ -236,6 +242,13 @@ async function seed() {
     {
       email: "sarah.chen@studymate.ai",
       fullName: "Sarah Chen",
+      fatherName: "Wei Chen",
+      cnic: "35202-1234567-1",
+      phone: "+92 300 1112233",
+      agencyName: "Horizon Education Consultants",
+      licenseNumber: "REG-2016-1041",
+      yearsOfExperience: 8,
+      city: "Lahore",
       title: "Study Abroad Consultant",
       bio: "Helping students navigate UK and Canadian admissions for over 8 years.",
       rating: "4.80",
@@ -245,6 +258,13 @@ async function seed() {
     {
       email: "james.okafor@studymate.ai",
       fullName: "James Okafor",
+      fatherName: "Emeka Okafor",
+      cnic: "42101-7654321-3",
+      phone: "+92 301 4455667",
+      agencyName: "Northbridge Study Advisors",
+      licenseNumber: "REG-2018-2277",
+      yearsOfExperience: 6,
+      city: "Karachi",
       title: "Study Abroad Consultant",
       bio: "Specializes in German and Canadian engineering programs.",
       rating: "4.50",
@@ -254,6 +274,13 @@ async function seed() {
     {
       email: "priya.nair@studymate.ai",
       fullName: "Priya Nair",
+      fatherName: "Rajan Nair",
+      cnic: "61101-2233445-7",
+      phone: "+92 302 7788990",
+      agencyName: "Southern Cross Placements",
+      licenseNumber: "REG-2020-3390",
+      yearsOfExperience: 4,
+      city: "Islamabad",
       title: "Study Abroad Consultant",
       bio: "Focused on Australian and US university placements.",
       rating: "4.20",
@@ -274,6 +301,14 @@ async function seed() {
     }
     profile.title = consultantSeed.title;
     profile.bio = consultantSeed.bio;
+    profile.fatherName = consultantSeed.fatherName;
+    profile.cnic = consultantSeed.cnic;
+    profile.phone = consultantSeed.phone;
+    profile.agencyName = consultantSeed.agencyName;
+    profile.licenseNumber = consultantSeed.licenseNumber;
+    profile.yearsOfExperience = consultantSeed.yearsOfExperience;
+    profile.city = consultantSeed.city;
+    profile.nationality = "Pakistani";
     profile.rating = consultantSeed.rating;
     profile.isAvailable = consultantSeed.isAvailable;
     profile.countries = consultantSeed.countries;
@@ -282,20 +317,33 @@ async function seed() {
     console.log(`  Configured consultant profile: ${consultantSeed.fullName}`);
   }
 
-  async function ensureStudentProfile(email: string, fullName: string): Promise<StudentProfile> {
-    const user = await ensureUser(email, fullName, UserRole.STUDENT);
+  async function ensureStudentProfile(
+    email: string,
+    fullName: string,
+    personal?: Partial<StudentProfile>,
+  ): Promise<StudentProfile> {
+    const user = await ensureUser(email, fullName, UserRole.STUDENT, personal !== undefined);
     let profile = await studentProfileRepo.findOne({ where: { userId: user.id } });
     if (!profile) {
-      profile = await studentProfileRepo.save(studentProfileRepo.create({ userId: user.id }));
+      profile = studentProfileRepo.create({ userId: user.id });
     }
-    return profile;
+    Object.assign(profile, personal ?? {});
+    return studentProfileRepo.save(profile);
   }
 
-  // No application yet — exercises the onboarding redirect on first login.
+  // No personal details and no application — exercises the full onboarding flow.
   await ensureStudentProfile("demo.student1@studymate.ai", "Ahmed Khan");
 
   // Application with an assigned consultant — exercises "Consultant: <Name>".
-  const student2 = await ensureStudentProfile("demo.student2@studymate.ai", "Layla Haq");
+  const student2 = await ensureStudentProfile("demo.student2@studymate.ai", "Layla Haq", {
+    fatherName: "Imran Haq",
+    cnic: "35202-9988776-5",
+    phone: "+92 333 1234567",
+    dateOfBirth: "2003-06-14",
+    nationality: "Pakistani",
+    city: "Lahore",
+    passportNumber: "AB1234567",
+  });
   const sarahProfile = consultantProfilesByEmail.get("sarah.chen@studymate.ai")!;
   const tum = await universityRepo.findOneOrFail({
     where: { name: "Technical University of Munich", countryId: de.id },
@@ -325,7 +373,14 @@ async function seed() {
   }
 
   // Application with no consultant — exercises "Self-managed".
-  const student3 = await ensureStudentProfile("demo.student3@studymate.ai", "Omar Siddiqui");
+  const student3 = await ensureStudentProfile("demo.student3@studymate.ai", "Omar Siddiqui", {
+    fatherName: "Tariq Siddiqui",
+    cnic: "42201-1122334-9",
+    phone: "+92 321 7654321",
+    dateOfBirth: "2001-11-02",
+    nationality: "Pakistani",
+    city: "Karachi",
+  });
   const ubc = await universityRepo.findOneOrFail({
     where: { name: "University of British Columbia", countryId: ca.id },
   });

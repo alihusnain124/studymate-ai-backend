@@ -32,6 +32,13 @@ export class User extends AbstractEntity {
   @Column({ type: "boolean", default: false })
   isEmailVerified: boolean;
 
+  @Column({ type: "varchar", nullable: true })
+  avatarUrl: string | null;
+
+  /** Set once the personal-details onboarding form has been submitted. */
+  @Column({ type: "boolean", default: false })
+  isOnboarded: boolean;
+
   @Exclude()
   @Column({ type: "varchar", nullable: true, select: false })
   emailVerificationTokenHash: string | null;

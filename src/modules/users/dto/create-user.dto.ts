@@ -22,4 +22,9 @@ export class CreateUserDto {
   @IsOptional()
   @IsEnum(UserRole)
   role?: UserRole;
+
+  @ApiProperty({ required: false, description: "Public URL of an uploaded profile picture" })
+  @IsOptional()
+  @IsString()
+  avatarUrl?: string;
 }

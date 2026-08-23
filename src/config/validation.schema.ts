@@ -34,4 +34,6 @@ export const validationSchema = Joi.object({
   MAIL_FROM: Joi.string().default("StudyMate AI <no-reply@studymate.ai>"),
 
   ANTHROPIC_API_KEY: Joi.string().allow("").default(""),
+  ANTHROPIC_MODEL: Joi.string().default("claude-opus-5"),
+  ANTHROPIC_MAX_TOKENS: Joi.number().default(8000),
 });

@@ -44,6 +44,12 @@ export class ResponseInterceptor<T>
 
         const httpResponse = context.switchToHttp().getResponse<Response>();
 
+        // Streaming handlers (SSE) write and end the response themselves —
+        // there is nothing left to wrap once the headers are out.
+        if (httpResponse.headersSent) {
+          return result as never;
+        }
+
         const statusCode =
           (extractField(result, "statusCode") as number | undefined) ??
           httpResponse.statusCode;

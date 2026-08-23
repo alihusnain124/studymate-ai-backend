@@ -1,6 +1,7 @@
 import { Column, Entity, JoinColumn, JoinTable, ManyToMany, OneToMany, OneToOne } from "typeorm";
 import { AbstractEntity } from "../../../common/entities/abstract.entity";
 import { User } from "./user.entity";
+import { Gender } from "./profile.enums";
 import { Country } from "../../countries/entities/country.entity";
 import { Application } from "../../applications/entities/application.entity";
 
@@ -30,6 +31,43 @@ export class ConsultantProfile extends AbstractEntity {
 
   @Column({ type: "boolean", default: true })
   isAvailable: boolean;
+
+  // ---- Personal details, collected during onboarding ----
+
+  @Column({ type: "varchar", length: 150, nullable: true })
+  fatherName: string | null;
+
+  @Column({ type: "varchar", length: 30, nullable: true })
+  gender: Gender | null;
+
+  @Column({ type: "date", nullable: true })
+  dateOfBirth: string | null;
+
+  @Column({ type: "varchar", length: 100, nullable: true })
+  nationality: string | null;
+
+  /** National identity number (CNIC for Pakistan), stored as entered. */
+  @Column({ type: "varchar", length: 30, nullable: true })
+  cnic: string | null;
+
+  @Column({ type: "varchar", length: 30, nullable: true })
+  passportNumber: string | null;
+
+  @Column({ type: "text", nullable: true })
+  officeAddress: string | null;
+
+  @Column({ type: "varchar", length: 100, nullable: true })
+  city: string | null;
+
+  /** Agency/advisor registration or licence number, where one is issued. */
+  @Column({ type: "varchar", length: 60, nullable: true })
+  licenseNumber: string | null;
+
+  @Column({ type: "int", nullable: true })
+  yearsOfExperience: number | null;
+
+  @Column({ type: "varchar", nullable: true })
+  websiteUrl: string | null;
 
   @ManyToMany(() => Country)
   @JoinTable({

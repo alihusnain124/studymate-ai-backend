@@ -40,6 +40,8 @@ export class JwtStrategy extends PassportStrategy(Strategy) {
       fullName: user.fullName,
       role: user.role,
       isEmailVerified: user.isEmailVerified,
+      isOnboarded: user.isOnboarded,
+      avatarUrl: user.avatarUrl,
     };
   }
 }

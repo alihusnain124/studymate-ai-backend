@@ -6,3 +6,8 @@ dist/
 .DS_Store
 tsconfig.tsbuildinfo
 .claude
+uploads/*
+!uploads/**/.gitkeep
+
+
+.env

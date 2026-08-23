@@ -10,6 +10,7 @@ import { ResponseInterceptor } from "../common/interceptors/response.interceptor
 import appConfig from "../config/app.config";
 import databaseConfig from "../config/database.config";
 import jwtConfig from "../config/jwt.config";
+import aiConfig from "../config/ai.config";
 import mailConfig from "../config/mail.config";
 import redisConfig from "../config/redis.config";
 import throttlerConfig from "../config/throttler.config";
@@ -23,6 +24,10 @@ import { CountriesModule } from "../modules/countries/countries.module";
 import { UniversitiesModule } from "../modules/universities/universities.module";
 import { ProgramsModule } from "../modules/programs/programs.module";
 import { ApplicationsModule } from "../modules/applications/applications.module";
+import { DocumentsModule } from "../modules/documents/documents.module";
+import { AiModule } from "../modules/ai/ai.module";
+import { ChatModule } from "../modules/chat/chat.module";
+import { MessagesModule } from "../modules/messages/messages.module";
 import { ConsultantsModule } from "../modules/consultants/consultants.module";
 import { InvitationsModule } from "../modules/invitations/invitations.module";
 import { HealthModule } from "../modules/health/health.module";
@@ -32,7 +37,7 @@ import { HealthModule } from "../modules/health/health.module";
     ConfigModule.forRoot({
       isGlobal: true,
       envFilePath: [".env"],
-      load: [appConfig, databaseConfig, jwtConfig, throttlerConfig, mailConfig, redisConfig],
+      load: [appConfig, databaseConfig, jwtConfig, throttlerConfig, mailConfig, redisConfig, aiConfig],
       validationSchema,
       validationOptions: { abortEarly: false },
     }),
@@ -65,6 +70,10 @@ import { HealthModule } from "../modules/health/health.module";
     UniversitiesModule,
     ProgramsModule,
     ApplicationsModule,
+    DocumentsModule,
+    AiModule,
+    ChatModule,
+    MessagesModule,
     ConsultantsModule,
     InvitationsModule,
     HealthModule,
